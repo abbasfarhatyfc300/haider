@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LuxeKnot - Premium Event Finance</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@400;600;700&display=swap"
+        rel="stylesheet">
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Export Libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Top Horizontal Navigation -->
+        <header class="top-navbar glass-panel">
+            <div class="brand">
+                <h2 class="logo-text">
+                    Lux<span class="merge-char e">e</span><span class="merge-char k">K</span>not
+                </h2>
+            </div>
+            <nav class="horizontal-nav">
+                <a href="#" class="nav-item active" data-target="home"><i class="fa-solid fa-house"></i> Home</a>
+                <a href="#" class="nav-item" data-target="dashboard"><i class="fa-solid fa-chart-pie"></i> Dashboard</a>
+
+                <!-- Management Dropdown -->
+                <div class="dropdown-container" style="position: relative;">
+                    <a href="#" class="nav-item dropdown-toggle" onclick="toggleDropdown(event, 'management-menu')"
+                        data-is-dropdown="true">
+                        <i class="fa-solid fa-layer-group"></i> Management <i class="fa-solid fa-chevron-down"
+                            style="font-size: 0.7em; margin-left: 2px;"></i>
+                    </a>
+                    <div id="management-menu" class="glass-panel"
+                        style="display: none; position: absolute; top: 100%; left: 0; min-width: 220px; flex-direction: column; padding: 0.5rem; gap: 0.2rem; z-index: 1000; margin-top: 10px;">
+                        <a href="#" class="nav-item" data-target="budget"
+                            style="width: 100%; justify-content: flex-start;"><i class="fa-solid fa-wallet"></i> Budget
+                            & Expenses</a>
+                        <a href="#" class="nav-item" data-target="guests"
+                            style="width: 100%; justify-content: flex-start;"><i class="fa-solid fa-users"></i> Guest
+                            List</a>
+                        <a href="#" class="nav-item" data-target="vendors"
+                            style="width: 100%; justify-content: flex-start;"><i class="fa-solid fa-store"></i>
+                            Vendors</a>
+                    </div>
+                </div>
+
+                <a href="#" class="nav-item" data-target="help"><i class="fa-solid fa-circle-question"></i> Help</a>
+                <a href="#" class="nav-item" data-target="signup"><i class="fa-solid fa-user-plus"></i> Sign Up</a>
+            </nav>
+            <div class="nav-actions">
+                <div class="export-dropdown" style="position: relative;">
+                    <button class="btn btn-outline" style="padding: 0.6rem 1rem;" onclick="toggleExportMenu()"><i
+                            class="fa-solid fa-file-export"></i> Export Report</button>
+                    <div id="export-menu" class="glass-panel"
+                        style="display: none; position: absolute; top: 100%; right: 0; margin-top: 10px; padding: 10px; flex-direction: column; gap: 5px; z-index: 1000;">
+                        <button class="btn btn-primary" onclick="exportDashboard('pdf')"
+                            style="font-size: 0.85rem; padding: 0.5rem; white-space: nowrap;"><i
+                                class="fa-solid fa-file-pdf"></i> Save as PDF</button>
+                        <button class="btn btn-primary" onclick="exportDashboard('jpg')"
+                            style="font-size: 0.85rem; padding: 0.5rem; white-space: nowrap;"><i
+                                class="fa-solid fa-image"></i> Save as JPG</button>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <header class="top-header glass-panel">
+                <div class="header-titles">
+                    <h1>Dashboard</h1>
+                    <p>Plan your perfect day, stress-free.</p>
+                </div>
+                <div class="user-actions" style="display: flex; gap: 1.5rem; align-items: center;">
+                    <div class="currency-selector">
+                        <select id="currency-select"
+                            style="padding: 0.6rem 1rem; border-radius: 8px; background: rgba(0,0,0,0.2); color: var(--text-primary); border: 1px solid var(--glass-border); font-family: var(--font-body); font-size: 0.95rem; cursor: pointer; outline: none;">
+                            <option value="USD" data-symbol="$" style="background: var(--bg-secondary);">USD ($)
+                            </option>
+                            <option value="GBP" data-symbol="£" style="background: var(--bg-secondary);">GBP (£)
+                            </option>
+                            <option value="EUR" data-symbol="€" style="background: var(--bg-secondary);">EUR (€)
+                            </option>
+                            <option value="PKR" data-symbol="Rs " style="background: var(--bg-secondary);">PKR (Rs)
+                            </option>
+                            <option value="INR" data-symbol="₹" style="background: var(--bg-secondary);">INR (₹)
+                            </option>
+                            <option value="AUD" data-symbol="A$" style="background: var(--bg-secondary);">AUD (A$)
+                            </option>
+                            <option value="CAD" data-symbol="C$" style="background: var(--bg-secondary);">CAD (C$)
+                            </option>
+                        </select>
+                    </div>
+                    <div class="total-budget-input">
+                        <label for="master-budget">Total Budget:</label>
+                        <div class="currency-input">
+                            <span class="currency-symbol">$</span>
+                            <input type="number" id="master-budget" value="25000">
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <div class="content-sections">
+                <!-- Home Section -->
+                <section id="home" class="section active">
+                    <div class="hero-section glass-panel"
+                        style="text-align: center; padding: 6rem 2rem; margin-bottom: 2rem;">
+                        <h1
+                            style="font-family: var(--font-heading); font-size: 4rem; color: var(--primary-gold); margin-bottom: 1.5rem; line-height: 1.2;">
+                            Plan Your Dream Event <br>Stress-Free</h1>
+                        <p
+                            style="font-size: 1.25rem; color: var(--text-secondary); max-width: 600px; margin: 0 auto 2.5rem; line-height: 1.6;">
+                            LuxeKnot is the ultimate finance planner to track your budget, manage guests, and organize
+                            vendors all in one beautiful dashboard.</p>
+                        <button class="btn btn-primary btn-large"
+                            style="padding: 1rem 2.5rem; font-size: 1.1rem; border-radius: 30px;"
+                            onclick="document.querySelector('[data-target=\'dashboard\']').click()">Go to
+                            Dashboard</button>
+                    </div>
+                </section>
+
+                <!-- Help Section -->
+                <section id="help" class="section">
+                    <div class="glass-panel" style="padding: 2rem; text-align: center; margin-bottom: 2rem;">
+                        <h2
+                            style="font-family: var(--font-heading); color: var(--primary-gold); font-size: 2rem; margin-bottom: 1rem;">
+                            Need Help?</h2>
+                        <p style="color: var(--text-secondary); margin-bottom: 1.5rem;">If you have any questions or
+                            need assistance with the planner, check our guides or contact support.</p>
+                        <button class="btn btn-outline">Contact Support</button>
+                    </div>
+                </section>
+
+                <!-- Sign Up Section -->
+                <section id="signup" class="section">
+                    <div class="glass-panel"
+                        style="padding: 2rem; max-width: 400px; margin: 0 auto; margin-bottom: 2rem;">
+                        <h2
+                            style="font-family: var(--font-heading); color: var(--primary-gold); font-size: 2rem; margin-bottom: 1rem; text-align: center;">
+                            Sign Up</h2>
+                        <div class="form-group" style="margin-bottom: 1rem;">
+                            <label>Email</label>
+                            <input type="email" placeholder="you@example.com"
+                                style="width: 100%; padding: 0.8rem; border-radius: 8px; border: 1px solid var(--glass-border); background: rgba(255,255,255,0.5);">
+                        </div>
+                        <div class="form-group" style="margin-bottom: 1.5rem;">
+                            <label>Password</label>
+                            <input type="password" placeholder="Create a password"
+                                style="width: 100%; padding: 0.8rem; border-radius: 8px; border: 1px solid var(--glass-border); background: rgba(255,255,255,0.5);">
+                        </div>
+                        <button class="btn btn-primary" style="width: 100%;"
+                            onclick="alert('Demo: Account created!')">Create Account</button>
+                    </div>
+                </section>
+
+                <!-- Dashboard Section -->
+                <section id="dashboard" class="section">
+                    <!-- Metrics Cards -->
+                    <div class="metrics-grid">
+                        <div class="metric-card glass-panel">
+                            <div class="metric-icon"><i class="fa-solid fa-sack-dollar"></i></div>
+                            <div class="metric-info">
+                                <h3>Total Budget</h3>
+                                <p id="metric-total-budget">$25,000</p>
+                            </div>
+                        </div>
+                        <div class="metric-card glass-panel">
+                            <div class="metric-icon expense-icon"><i class="fa-solid fa-arrow-trend-down"></i></div>
+                            <div class="metric-info">
+                                <h3>Total Spent</h3>
+                                <p id="metric-spent">$0</p>
+                            </div>
+                        </div>
+                        <div class="metric-card glass-panel">
+                            <div class="metric-icon balance-icon"><i class="fa-solid fa-wallet"></i></div>
+                            <div class="metric-info">
+                                <h3>Remaining Balance</h3>
+                                <p id="metric-balance">$25,000</p>
+                            </div>
+                        </div>
+                        <div class="metric-card glass-panel">
+                            <div class="metric-icon guest-icon"><i class="fa-solid fa-user-group"></i></div>
+                            <div class="metric-info">
+                                <h3>Guests Confirmed</h3>
+                                <p id="metric-guests">0 / 0</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="dashboard-panels">
+                        <div class="chart-panel glass-panel">
+                            <h3>Budget Allocation</h3>
+                            <div class="progress-bars-container" id="category-progress-bars">
+                                <!-- Progress bars injected via JS -->
+                            </div>
+                        </div>
+                        <div class="recent-activity-panel glass-panel">
+                            <h3>Recent Expenses</h3>
+                            <ul class="activity-list" id="recent-expenses-list">
+                                <!-- Activity injected via JS -->
+                                <li class="empty-state">No expenses added yet.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Budget Section -->
+                <section id="budget" class="section">
+                    <div class="budget-layout">
+                        <div class="add-expense-panel glass-panel">
+                            <h3>Add New Expense</h3>
+                            <form id="expense-form">
+                                <div class="form-group">
+                                    <label>Expense Name</label>
+                                    <input type="text" id="exp-name" placeholder="e.g. Venue Deposit" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Category</label>
+                                    <input type="text" id="exp-category" placeholder="e.g. Venue, Decor, Catering"
+                                        list="category-suggestions" required>
+                                    <datalist id="category-suggestions">
+                                        <option value="Venue & Catering">
+                                        <option value="Attire & Beauty">
+                                        <option value="Photography & Video">
+                                        <option value="Decor & Flowers">
+                                        <option value="Entertainment">
+                                        <option value="Miscellaneous">
+                                    </datalist>
+                                </div>
+                                <div class="form-group">
+                                    <label>Amount</label>
+                                    <div class="currency-input">
+                                        <span class="currency-symbol">$</span>
+                                        <input type="number" id="exp-amount" placeholder="0.00" required>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label>Status</label>
+                                    <select id="exp-status">
+                                        <option value="estimated">Estimated</option>
+                                        <option value="paid">Paid</option>
+                                    </select>
+                                </div>
+                                <button type="submit" class="btn btn-primary w-100">Add Expense</button>
+                            </form>
+                        </div>
+
+                        <div class="expenses-list-panel glass-panel">
+                            <h3>Expense List</h3>
+                            <div class="table-responsive">
+                                <table class="custom-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Item</th>
+                                            <th>Category</th>
+                                            <th>Status</th>
+                                            <th>Amount</th>
+                                            <th>Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="expense-table-body">
+                                        <!-- Rows injected via JS -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Guests Section -->
+                <section id="guests" class="section">
+                    <div class="guests-layout">
+                        <div class="add-guest-panel glass-panel">
+                            <h3>Add Guest</h3>
+                            <form id="guest-form">
+                                <div class="form-group">
+                                    <label>Guest Name</label>
+                                    <input type="text" id="guest-name" placeholder="e.g. John Doe" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Group / Family</label>
+                                    <input type="text" id="guest-group" placeholder="e.g. Bride's Family">
+                                </div>
+                                <div class="form-group">
+                                    <label>RSVP Status</label>
+                                    <select id="guest-rsvp">
+                                        <option value="pending">Pending</option>
+                                        <option value="attending">Attending</option>
+                                        <option value="declined">Declined</option>
+                                    </select>
+                                </div>
+                                <button type="submit" class="btn btn-primary w-100">Add Guest</button>
+                            </form>
+                        </div>
+
+                        <div class="guests-list-panel glass-panel">
+                            <div class="panel-header-flex">
+                                <h3>Guest List</h3>
+                                <div class="guest-stats">
+                                    <span class="badge badge-info">Total: <span id="stat-total">0</span></span>
+                                    <span class="badge badge-success">Attending: <span
+                                            id="stat-attending">0</span></span>
+                                </div>
+                            </div>
+                            <div class="table-responsive">
+                                <table class="custom-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Name</th>
+                                            <th>Group</th>
+                                            <th>RSVP</th>
+                                            <th>Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="guest-table-body">
+                                        <!-- Rows injected via JS -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Vendors Section -->
+                <section id="vendors" class="section">
+                    <div class="guests-layout">
+                        <div class="add-guest-panel glass-panel">
+                            <h3>Add Vendor</h3>
+                            <form id="vendor-form">
+                                <div class="form-group">
+                                    <label>Service Type</label>
+                                    <input type="text" id="vendor-service" placeholder="e.g. Catering, Photography"
+                                        required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Vendor Name</label>
+                                    <input type="text" id="vendor-name" placeholder="Business or Contact Name" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Contact Number</label>
+                                    <input type="text" id="vendor-contact" placeholder="Phone or Email">
+                                </div>
+                                <div class="form-group">
+                                    <label>Status</label>
+                                    <select id="vendor-status">
+                                        <option value="researching">Researching</option>
+                                        <option value="booked">Booked</option>
+                                        <option value="completed">Completed</option>
+                                    </select>
+                                </div>
+                                <button type="submit" class="btn btn-primary w-100">Add Vendor</button>
+                            </form>
+                        </div>
+
+                        <div class="guests-list-panel glass-panel">
+                            <div class="panel-header-flex">
+                                <h3>Vendor List</h3>
+                                <div class="guest-stats">
+                                    <span class="badge badge-info">Total Booked: <span id="stat-booked">0</span></span>
+                                </div>
+                            </div>
+                            <div class="table-responsive">
+                                <table class="custom-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Service</th>
+                                            <th>Vendor</th>
+                                            <th>Contact</th>
+                                            <th>Status</th>
+                                            <th>Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="vendor-table-body">
+                                        <!-- Rows injected via JS -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <!-- Notification Toast -->
+    <div id="toast" class="toast">Action Successful</div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
